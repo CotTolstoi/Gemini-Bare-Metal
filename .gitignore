@@ -1,0 +1,19 @@
+# Generated artifacts
+dist/
+*.zip
+
+# Browser-generated metadata (Chromium unpacked DNR index)
+_metadata/
+
+# Reference v5.4.x unpacked folders (kept locally during migration)
+gemini-bare-metal-chromium/
+gemini-bare-metal-chromium-x86/
+gemini-bare-metal-firefox-x64/
+gemini-bare-metal-firefox-x86/
+gemini-bare-metal-chromium-bench/
+
+# Python & OS noise
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

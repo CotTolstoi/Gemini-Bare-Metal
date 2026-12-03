@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "{{EXT_NAME_UK}}",
+    "description": "Назва розширення"
+  },
+  "extDescription": {
+    "message": "{{EXT_DESC_UK}}",
+    "description": "Опис розширення"
+  },
+  "actionTitle": {
+    "message": "{{ACTION_TITLE_UK}}",
+    "description": "Підказка іконки"
+  }
+}

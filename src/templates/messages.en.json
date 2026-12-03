@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "{{EXT_NAME_EN}}",
+    "description": "Extension display name"
+  },
+  "extDescription": {
+    "message": "{{EXT_DESC_EN}}",
+    "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "{{ACTION_TITLE_EN}}",
+    "description": "Toolbar icon tooltip"
+  }
+}

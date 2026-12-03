@@ -7,6 +7,7 @@ import argparse
 import concurrent.futures
 import difflib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -218,7 +219,7 @@ def extract_top_level_keys(obj_block: str) -> set[str]:
     return keys
 
 
-def verify_target(target_id: str, target: dict, version: str, out_root: Path) -> list[str]:
+def verify_target(target_id: str, target: dict, version: str, out_root: Path) -> tuple[list[str], bool]:
     errors: list[str] = []
     target_dir = out_root / target["dir"]
     zip_path = out_root / target["zip"].format(version=version)
@@ -228,13 +229,16 @@ def verify_target(target_id: str, target: dict, version: str, out_root: Path) ->
 
     # 1. Directory & ZIP file whitelist
     if not target_dir.is_dir():
-        return [f"Missing output directory: {target_dir}"]
+        return [f"Missing output directory: {target_dir}"], False
 
-    actual_dir_files = sorted(
-        p.relative_to(target_dir).as_posix()
-        for p in target_dir.rglob("*")
-        if p.is_file() and not p.relative_to(target_dir).as_posix().startswith("_metadata/")
-    )
+    has_metadata = (target_dir / "_metadata").exists()
+    actual_dir_files_list: list[str] = []
+    for root, dirnames, filenames in os.walk(target_dir, topdown=True):
+        dirnames[:] = [d for d in dirnames if d != "_metadata"]
+        root_path = Path(root)
+        for fname in filenames:
+            actual_dir_files_list.append((root_path / fname).relative_to(target_dir).as_posix())
+    actual_dir_files = sorted(actual_dir_files_list)
     if actual_dir_files != EXPECTED_FILES:
         missing = sorted(set(EXPECTED_FILES) - set(actual_dir_files))
         extra = sorted(set(actual_dir_files) - set(EXPECTED_FILES))
@@ -245,6 +249,8 @@ def verify_target(target_id: str, target: dict, version: str, out_root: Path) ->
     else:
         with zipfile.ZipFile(zip_path, "r") as zf:
             zip_names = sorted(zf.namelist())
+            if any(n == "_metadata" or n.startswith("_metadata/") for n in zip_names):
+                errors.append("ZIP contains forbidden _metadata/ entry")
             if zip_names != EXPECTED_FILES:
                 errors.append(
                     f"ZIP file list mismatch: expected 14 files, got {len(zip_names)} "
@@ -258,7 +264,7 @@ def verify_target(target_id: str, target: dict, version: str, out_root: Path) ->
                         errors.append(f"ZIP entry {name} contains CRLF line endings")
 
     if errors:
-        return errors
+        return errors, has_metadata, has_metadata
 
     # Helper to read text and check LF + leftover template markers
     def read_checked(rel: str) -> str:
@@ -475,7 +481,7 @@ def verify_target(target_id: str, target: dict, version: str, out_root: Path) ->
                 f"uk-en={sorted(uk_keys - en_keys)}"
             )
 
-    return errors
+    return errors, has_metadata
 
 
 def run_node_check(target_id: str, js_rel: str, js_path: Path) -> tuple[str, str | None]:
@@ -559,15 +565,18 @@ def main(argv: list[str] | None = None) -> int:
 
     print("=== CONTRACT VERIFICATION ===", flush=True)
     target_errors: dict[str, list[str]] = {}
+    target_has_meta: dict[str, bool] = {}
     node_jobs: list[tuple[str, str, Path]] = []
     for tid in selected_ids:
-        errs = verify_target(tid, all_targets[tid], version, out_root)
+        errs, has_meta = verify_target(tid, all_targets[tid], version, out_root)
         target_errors[tid] = errs
+        target_has_meta[tid] = has_meta
         target_dir = out_root / all_targets[tid]["dir"]
         if (target_dir / "content.js").is_file() and (target_dir / "popup.js").is_file():
             node_jobs.append((tid, "content.js", target_dir / "content.js"))
             node_jobs.append((tid, "popup.js", target_dir / "popup.js"))
 
+    node_passed = 0
     if node_jobs:
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(node_jobs)) as pool:
             futures = [pool.submit(run_node_check, tid, rel, path) for tid, rel, path in node_jobs]
@@ -575,6 +584,8 @@ def main(argv: list[str] | None = None) -> int:
                 tid, err = fut.result()
                 if err:
                     target_errors[tid].append(err)
+                else:
+                    node_passed += 1
 
     for tid in selected_ids:
         errs = target_errors[tid]
@@ -584,7 +595,10 @@ def main(argv: list[str] | None = None) -> int:
             for e in errs:
                 print(f"    - {e}", flush=True)
         else:
-            print(f"  [PASS] {tid:18s} (14/14 files, ZIP, DNR, CSS, i18n, node --check)", flush=True)
+            meta_note = " (ignored _metadata/ in dist/)" if target_has_meta.get(tid) else ""
+            print(f"  [PASS] {tid:18s} (14/14 files, ZIP, DNR, CSS, i18n, node --check){meta_note}", flush=True)
+    if node_jobs:
+        print(f"  [INFO] node --check: {node_passed}/{len(node_jobs)} JS files passed", flush=True)
 
     if args.diff_ref:
         print("\n=== REFERENCE PARITY CHECK (--diff-ref) ===", flush=True)

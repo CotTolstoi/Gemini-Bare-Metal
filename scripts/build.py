@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import sys
@@ -174,24 +175,29 @@ def build_manifest(version: str, target: dict) -> str:
 
 
 def prune_stale_files(target_dir: Path) -> None:
-    """Remove stale generated files while preserving browser-generated _metadata/."""
+    """Remove stale generated files without descending into browser-generated _metadata/."""
     if not target_dir.exists():
         return
     expected_set = set(EXPECTED_FILES)
-    for path in list(target_dir.rglob("*")):
-        rel = path.relative_to(target_dir).as_posix()
-        if rel == "_metadata" or rel.startswith("_metadata/"):
+    for root, dirnames, filenames in os.walk(target_dir, topdown=True):
+        dirnames[:] = [d for d in dirnames if d != "_metadata"]
+        root_path = Path(root)
+        for fname in filenames:
+            fpath = root_path / fname
+            rel = fpath.relative_to(target_dir).as_posix()
+            if rel not in expected_set:
+                fpath.unlink()
+    for root, dirnames, _ in os.walk(target_dir, topdown=False):
+        root_path = Path(root)
+        rel_root = root_path.relative_to(target_dir).as_posix()
+        if rel_root == "_metadata" or rel_root.startswith("_metadata/"):
             continue
-        if path.is_file() and rel not in expected_set:
-            path.unlink()
-    # Remove empty directories except _metadata
-    for path in sorted(target_dir.rglob("*"), reverse=True):
-        rel = path.relative_to(target_dir).as_posix()
-        if rel == "_metadata" or rel.startswith("_metadata/"):
-            continue
-        if path.is_dir():
+        for dname in dirnames:
+            if dname == "_metadata":
+                continue
+            dpath = root_path / dname
             try:
-                path.rmdir()
+                dpath.rmdir()
             except OSError:
                 pass
 

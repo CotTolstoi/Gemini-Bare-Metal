@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{POPUP_TITLE}}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 10px 12px;
+      width: 392px;
+      font-family: "Segoe UI", system-ui, Tahoma, Arial, sans-serif;
+      font-size: 12px;
+      background: #141517;
+      color: #e4e6eb;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      font-weight: bold;
+      border-bottom: 1px solid #33373d;
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid #3d434c;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #1c1e21;
+    }
+    button.lang-btn {
+      background: transparent;
+      color: #9aa0a6;
+      border: none;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      cursor: pointer;
+    }
+    button.lang-btn:hover { color: #e4e6eb; }
+    button.lang-btn.active { background: #333a45; color: #ffffff; }
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border: 1px solid #f59f00;
+      color: #ffd43b;
+      border-radius: 3px;
+      background: rgba(245, 159, 0, 0.12);
+    }
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    button.tab-btn {
+      background: #1c1e21;
+      color: #9aa0a6;
+      border: 1px solid #33373d;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.tab-btn:hover { color: #e4e6eb; background: #23262b; }
+    button.tab-btn.active {
+      background: #272c36;
+      border-color: #4c6ef5;
+      color: #ffffff;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .preset-box {
+      margin: 6px 0 8px 0;
+      padding: 7px 8px;
+      background: #1c1e21;
+      border: 1px solid #33373d;
+      border-radius: 4px;
+    }
+    .preset-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 10.5px;
+      color: #9aa0a6;
+    }
+    .preset-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      border: 1px solid #484f58;
+      color: #c9d1d9;
+      background: #26292e;
+    }
+    .preset-pill.stealth {
+      border-color: #2f9e44;
+      color: #8ce99a;
+      background: rgba(47, 158, 68, 0.14);
+    }
+    .preset-pill.bare-metal {
+      border-color: #4c6ef5;
+      color: #91a7ff;
+      background: rgba(76, 110, 245, 0.14);
+    }
+    .preset-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    button.preset-btn {
+      background: #22252a;
+      color: #d0d7de;
+      border: 1px solid #3d434c;
+      border-radius: 4px;
+      padding: 5px 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    button.preset-btn:hover { background: #2b3038; }
+    button.preset-btn.active-stealth {
+      background: rgba(47, 158, 68, 0.22);
+      border-color: #37b24d;
+      color: #b2f2bb;
+    }
+    button.preset-btn.active-bare {
+      background: rgba(76, 110, 245, 0.22);
+      border-color: #5c7cfa;
+      color: #bac8ff;
+    }
+    .preset-desc {
+      margin-top: 5px;
+      font-size: 10.5px;
+      color: #9aa0a6;
+      line-height: 1.3;
+    }
+    .section-label {
+      margin: 8px 0 4px 0;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #8b949e;
+      border-top: 1px solid #26292e;
+      padding-top: 6px;
+    }
+    label.row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 5px 0;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+    label.row input[type="checkbox"] {
+      margin-top: 2px;
+      cursor: pointer;
+    }
+    .master {
+      background: #1c1e21;
+      border: 1px solid #33373d;
+      border-radius: 4px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    .sub-group {
+      margin: 2px 0 6px 22px;
+      color: #9aa0a6;
+    }
+    .sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 0;
+    }
+    select {
+      background: #1c1e21;
+      color: #e4e6eb;
+      border: 1px solid #5f6368;
+      border-radius: 3px;
+      font-size: 11px;
+      padding: 2px 5px;
+    }
+    .disabled-group {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .stat-box {
+      margin-top: 8px;
+      padding: 6px 8px;
+      border: 1px solid #33373d;
+      border-radius: 4px;
+      background: #1c1e21;
+      font-size: 11px;
+      color: #6ea8fe;
+      line-height: 1.4;
+    }
+    .live-row {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #2b2f36;
+      color: #c9d1d9;
+      font-size: 10.5px;
+    }
+    button.mini-btn {
+      background: #26292e;
+      color: #e4e6eb;
+      border: 1px solid #484f58;
+      border-radius: 3px;
+      font-size: 10.5px;
+      padding: 3px 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button.mini-btn:hover { background: #333840; }
+    button.mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary-btn {
+      width: 100%;
+      background: #3b5bdb;
+      color: #ffffff;
+      border: 1px solid #5c7cfa;
+      border-radius: 4px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary-btn:hover { background: #4263eb; }
+    button.primary-btn:disabled { opacity: 0.55; cursor: wait; }
+    .bench-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    button.secondary-btn {
+      width: 100%;
+      background: #23272f;
+      color: #e4e6eb;
+      border: 1px solid #4c6ef5;
+      border-radius: 4px;
+      padding: 7px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary-btn:hover { background: #2c313b; }
+    button.secondary-btn:disabled { opacity: 0.55; cursor: wait; }
+    .bench-guide {
+      background: #1c1e21;
+      border: 1px solid #33373d;
+      border-radius: 4px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+      color: #adb5bd;
+      line-height: 1.38;
+    }
+    .bench-status {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #8ce99a;
+      min-height: 16px;
+    }
+    .bench-status.err { color: #ff8787; }
+    .table-wrap {
+      margin-top: 8px;
+      max-height: 225px;
+      overflow: auto;
+      border: 1px solid #33373d;
+      border-radius: 4px;
+      background: #181a1d;
+    }
+    table.bench-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+    table.bench-table th,
+    table.bench-table td {
+      padding: 4px 5px;
+      border-bottom: 1px solid #26292e;
+      text-align: right;
+      white-space: nowrap;
+    }
+    table.bench-table th:first-child,
+    table.bench-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      color: #d0d7de;
+    }
+    table.bench-table th {
+      position: sticky;
+      top: 0;
+      background: #202328;
+      color: #91a7ff;
+      font-weight: 600;
+    }
+    .delta-good { color: #69db7c; font-size: 9.5px; }
+    .delta-bad { color: #ff8787; font-size: 9.5px; }
+    .cold-strip {
+      margin-bottom: 7px;
+      padding: 5px 8px;
+      background: #181b20;
+      border: 1px solid #2e3440;
+      border-radius: 4px;
+      font-size: 10.5px;
+      color: #a5d8ff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .bench-opt-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0 2px 0;
+      font-size: 11px;
+      color: #c9d1d9;
+      cursor: pointer;
+    }
+    .export-grid {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+    }
+    .export-grid-secondary {
+      margin-top: 5px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 5px;
+    }
+    button.mini-btn.accent {
+      background: #1f3328;
+      border-color: #2f9e44;
+      color: #b2f2bb;
+      font-weight: 600;
+    }
+    button.mini-btn.accent:hover {
+      background: #274434;
+    }
+    .export-bar {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 5px;
+    }
+    .empty-msg {
+      padding: 14px 10px;
+      text-align: center;
+      color: #8b949e;
+      font-size: 11px;
+    }
+    .reload-hint {
+      margin-top: 5px;
+      padding: 4px 6px;
+      border-radius: 3px;
+      background: rgba(250, 176, 5, 0.12);
+      border: 1px solid rgba(250, 176, 5, 0.35);
+      color: #ffd43b;
+      font-size: 10px;
+      display: none;
+    }
+    .reload-hint.visible { display: block; }
+    .footer {
+      margin-top: 7px;
+      font-size: 10px;
+      color: #8b949e;
+    }
+  </style>
+</head>
+<body>
+  <h1>
+    <span>Gemini Bare-Metal</span>
+    <span class="header-right">
+      <span class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" id="langEn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" id="langUk" data-lang="uk">UK</button>
+      </span>
+      <span class="badge">{{POPUP_BADGE}}</span>
+    </span>
+  </h1>
+
+  <div class="nav-tabs">
+    <button type="button" class="tab-btn active" id="tabControlsBtn" data-i18n="tabControls">Settings</button>
+    <button type="button" class="tab-btn" id="tabBenchBtn" data-i18n="tabBench">Benchmark &amp; Table</button>
+  </div>
+
+  <!-- TAB 1: SETTINGS -->
+  <div class="tab-pane active" id="paneControls">
+    <label class="row master">
+      <input type="checkbox" id="enabled">
+      <span data-i18n="masterEnable">Enable optimization</span>
+    </label>
+
+    <div id="options-group">
+      <div class="preset-box">
+        <div class="preset-header">
+          <span data-i18n="presetTitle">Mode (preset)</span>
+          <span class="preset-pill" id="presetBadge">Bare-Metal</span>
+        </div>
+        <div class="preset-buttons">
+          <button type="button" class="preset-btn" id="btnStealth" data-i18n="presetStealthBtn">Stealth</button>
+          <button type="button" class="preset-btn" id="btnBareMetal" data-i18n="presetBareBtn">Bare-Metal</button>
+        </div>
+        <div class="preset-desc" id="presetDesc">
+          Maximum speed: clean flat UI, system fonts, no heavy FX, and smart folding for old turns.
+        </div>
+      </div>
+
+      <div class="section-label" data-i18n="sectionInvisible">Invisible acceleration (zero visual changes)</div>
+
+      <label class="row">
+        <input type="checkbox" id="blockTelemetry">
+        <span data-i18n="optTelemetry">Block telemetry via C++ DNR (BotGuard/WAA safe)</span>
+      </label>
+
+      <label class="row">
+        <input type="checkbox" id="contentVisibility">
+        <span data-i18n="optCv">Off-screen content-visibility: auto (last 4 turns protected)</span>
+      </label>
+
+      <label class="row">
+        <input type="checkbox" id="protectRichTurns">
+        <span data-i18n="optProtectRich">Protect turns with Canvas, video, audio &amp; interactive widgets</span>
+      </label>
+
+      <div class="section-label" data-i18n="sectionVisual">Visual stripping &amp; Bare-Metal UI</div>
+
+      <label class="row">
+        <input type="checkbox" id="noFx">
+        <span data-i18n="optNoFx">Instant UI: no shadows, blur, gradients, or ripples (Angular-safe)</span>
+      </label>
+
+      <label class="row">
+        <input type="checkbox" id="flatUi">
+        <span data-i18n="optFlatUi">Clean flat UI (6px corners, crisp 1px borders)</span>
+      </label>
+
+      <label class="row">
+        <input type="checkbox" id="compactInput">
+        <span data-i18n="optCompact">Compact bottom input bar (hide footer disclaimer)</span>
+      </label>
+
+      <label class="row">
+        <input type="checkbox" id="wideChat">
+        <span data-i18n="optWide">Wide chat layout (better for code blocks &amp; tables)</span>
+      </label>
+
+      <label class="row">
+        <input type="checkbox" id="sysFonts">
+        <span data-i18n="optSysFonts">System fonts + block web fonts (icons &amp; KaTeX intact)</span>
+      </label>
+
+      <label class="row">
+        <input type="checkbox" id="hideDecor">
+        <span data-i18n="optHideDecor">Hide decorative avatars, illustrations &amp; Lottie animations</span>
+      </label>
+
+      <label class="row">
+        <input type="checkbox" id="foldOldTurns">
+        <span data-i18n="optFoldOld">Fold older turns into compact bars (content-visibility: hidden)</span>
+      </label>
+
+      <div class="sub-group" id="foldSubGroup">
+        <div class="sub-row">
+          <span data-i18n="optKeepOpen">Keep expanded:</span>
+          <select id="keepTurns">
+            <option value="3" data-i18n="keep3">Last 3</option>
+            <option value="6" data-i18n="keep6">Last 6</option>
+            <option value="10" data-i18n="keep10">Last 10</option>
+            <option value="15" data-i18n="keep15">Last 15</option>
+          </select>
+        </div>
+        <label class="row">
+          <input type="checkbox" id="unfoldOnFind">
+          <span data-i18n="optUnfoldFind">Auto-expand folded turns on Ctrl+F search</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="stat-box">
+      <div id="dnr-stat">C++ DNR: checking…</div>
+      <div class="live-row">
+        <span id="live-stat">Tab: waiting for gemini.google.com</span>
+        <button type="button" class="mini-btn" id="rescanBtn" data-i18n="btnRescan" title="Rescan active chat">Rescan</button>
+      </div>
+    </div>
+
+    <div class="reload-hint" id="reloadHint" data-i18n="reloadHint">
+      Font/Lottie network rules changed — reload the tab (F5) to fully restore native assets.
+    </div>
+  </div>
+
+  <!-- TAB 2: BENCHMARK & COMPARISON TABLE -->
+  <div class="tab-pane" id="paneBench">
+    <div class="bench-guide" data-i18n="benchGuide">
+      A/B/C Workflow: Open a long Gemini chat → 1) Turn OFF, F5, run 3-Pass Median → 2) Stealth, F5, run → 3) Bare-Metal, F5, run → Export Full CSV (with cold start, every element &amp; resource).
+    </div>
+
+    <div class="cold-strip">
+      <span id="coldPreview">Cold start: waiting for gemini.google.com</span>
+      <button type="button" class="mini-btn" id="reloadTabBtn" data-i18n="btnReloadTab" title="Reload active tab (F5) for a clean cold-start capture">Reload F5</button>
+    </div>
+
+    <div class="bench-actions">
+      <button type="button" class="primary-btn" id="runBench3Btn" data-i18n="btnRunBench3">
+        3-Pass Median (Best)
+      </button>
+      <button type="button" class="secondary-btn" id="runBench1Btn" data-i18n="btnRunBench1">
+        Single Pass
+      </button>
+    </div>
+
+    <label class="bench-opt-row">
+      <input type="checkbox" id="collectDetailsChk" checked>
+      <span data-i18n="optCollectDetails">Profile every loaded element &amp; network resource (for Full CSV)</span>
+    </label>
+
+    <div class="bench-status" id="benchStatus"></div>
+
+    <div class="table-wrap" id="benchTableWrap">
+      <div class="empty-msg" id="benchEmpty" data-i18n="benchEmpty">
+        No benchmark runs recorded yet. Open a long Gemini chat and click Run Benchmark.
+      </div>
+    </div>
+
+    <div class="export-grid">
+      <button type="button" class="mini-btn accent" id="exportFullCsvBtn" data-i18n="btnExportFullCsv" disabled>Full CSV (All)</button>
+      <button type="button" class="mini-btn" id="exportSummaryCsvBtn" data-i18n="btnExportSummaryCsv" disabled>Summary CSV</button>
+      <button type="button" class="mini-btn" id="exportElementsCsvBtn" data-i18n="btnExportElementsCsv" disabled>Elements CSV</button>
+    </div>
+    <div class="export-grid-secondary">
+      <button type="button" class="mini-btn" id="exportColdCsvBtn" data-i18n="btnExportColdCsv" disabled>Cold Start CSV</button>
+      <button type="button" class="mini-btn" id="exportResourcesCsvBtn" data-i18n="btnExportResourcesCsv" disabled>Resources CSV</button>
+      <button type="button" class="mini-btn" id="copyMdBtn" data-i18n="btnCopyMd" disabled>Copy MD</button>
+      <button type="button" class="mini-btn" id="exportJsonBtn" data-i18n="btnExportJson" disabled>JSON</button>
+    </div>
+    <div style="margin-top: 5px; display: flex; justify-content: flex-end;">
+      <button type="button" class="mini-btn" id="clearBenchBtn" data-i18n="btnClearBench" disabled>Clear Runs</button>
+    </div>
+  </div>
+
+  <div class="footer" data-i18n="footer">
+    Alt+Shift+E — toggle history folding · 0 background processes.
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

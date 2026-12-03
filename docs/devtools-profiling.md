@@ -27,6 +27,26 @@ Run each capture for both **Stock** (extension disabled), **Stealth**, and **Bar
 
 ---
 
-## 3. Decision Gate for v5.5
+## 3. Exporting & Analyzing Traces (`scripts/analyze_trace.py`)
+
+1. In Chrome DevTools **Performance**, ensure **Enable CSS selector stats** is checked before recording.
+2. After recording each capture, click **Save profile…** (export icon) and save the trace JSON (or `.json.gz`) into `traces/` (gitignored):
+   - `traces/stock-100.json` — Stock (extension disabled) at `100%` zoom
+   - `traces/bare-metal-100.json` — Bare-Metal at `100%` zoom
+   - `traces/bare-metal-75.json` — Bare-Metal at `75%` zoom (`1909×1053@0.75`)
+3. Run the stdlib trace analyzer from the repository root:
+
+```bash
+# Single trace breakdown (phases, top UpdateLayoutTree/Layout, SelectorStats, frames)
+python scripts/analyze_trace.py traces/bare-metal-75.json
+
+# Side-by-side delta comparison (ms and %)
+python scripts/analyze_trace.py --compare traces/stock-100.json traces/bare-metal-100.json
+python scripts/analyze_trace.py --compare traces/bare-metal-100.json traces/bare-metal-75.json
+```
+
+---
+
+## 4. Decision Gate for v5.5
 
 Only introduce new CSS/JS rules when backed by a specific DevTools bottleneck (e.g. a slow selector in **Selector Stats**, continuous repaint in **Paint Flashing**, or `Composite Layers` overhead at `75%` zoom). After any candidate fix, re-run `python scripts/build.py --bench && python scripts/verify.py --bench` and re-capture the exact same DevTools scenario.

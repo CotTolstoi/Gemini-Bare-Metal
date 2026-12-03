@@ -1,6 +1,7 @@
 # Generated artifacts
 dist/
 *.zip
+traces/
 
 # Browser-generated metadata (Chromium unpacked DNR index)
 _metadata/

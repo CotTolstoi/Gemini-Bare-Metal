@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import concurrent.futures
 import difflib
 import json
 import os
@@ -484,15 +483,67 @@ def verify_target(target_id: str, target: dict, version: str, out_root: Path) ->
     return errors, has_metadata
 
 
-def run_node_check(target_id: str, js_rel: str, js_path: Path) -> tuple[str, str | None]:
+NODE_BATCH_CHECK_JS = (
+    "const fs = require('fs'), vm = require('vm');\n"
+    "const files = JSON.parse(fs.readFileSync(0, 'utf8'));\n"
+    "const out = [];\n"
+    "for (const file of files) {\n"
+    "  try {\n"
+    "    new vm.Script(fs.readFileSync(file, 'utf8'), { filename: file });\n"
+    "    out.push({ file, ok: true });\n"
+    "  } catch (err) {\n"
+    "    out.push({ file, ok: false, error: err && err.stack ? err.stack : String(err) });\n"
+    "  }\n"
+    "}\n"
+    "process.stdout.write(JSON.stringify(out));\n"
+)
+
+
+def run_batched_node_check(node_jobs: list[tuple[str, str, Path]]) -> tuple[dict[str, list[str]], int]:
+    """Parse all JS files in a single Node process using vm.Script (no execution)."""
+    errors_by_target: dict[str, list[str]] = {}
+    if not node_jobs:
+        return errors_by_target, 0
+
+    job_by_path: dict[str, tuple[str, str]] = {str(path): (tid, js_rel) for tid, js_rel, path in node_jobs}
     res = subprocess.run(
-        ["node", "--check", str(js_path)],
+        ["node", "-e", NODE_BATCH_CHECK_JS],
+        input=json.dumps([str(path) for _, _, path in node_jobs]),
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
     if res.returncode != 0:
-        return target_id, f"node --check failed on {js_rel}: {res.stderr.strip()}"
-    return target_id, None
+        msg = f"node syntax check runner failed (rc={res.returncode}): {res.stderr.strip() or res.stdout.strip()}"
+        for tid, _, _ in node_jobs:
+            errors_by_target.setdefault(tid, []).append(msg)
+        return errors_by_target, 0
+
+    try:
+        results = json.loads(res.stdout)
+    except json.JSONDecodeError as exc:
+        msg = f"node syntax check returned invalid JSON ({exc}): {res.stdout.strip()}"
+        for tid, _, _ in node_jobs:
+            errors_by_target.setdefault(tid, []).append(msg)
+        return errors_by_target, 0
+
+    passed = 0
+    seen: set[str] = set()
+    for item in results:
+        fpath = item.get("file", "")
+        seen.add(fpath)
+        tid, js_rel = job_by_path.get(fpath, ("unknown", fpath))
+        if item.get("ok"):
+            passed += 1
+        else:
+            err_text = (item.get("error") or "unknown syntax error").strip()
+            errors_by_target.setdefault(tid, []).append(f"node syntax check failed on {js_rel}: {err_text}")
+
+    for fpath, (tid, js_rel) in job_by_path.items():
+        if fpath not in seen:
+            errors_by_target.setdefault(tid, []).append(f"node syntax check missing result for {js_rel}")
+
+    return errors_by_target, passed
 
 
 def diff_against_reference(target_id: str, target: dict, out_root: Path) -> tuple[int, list[str]]:
@@ -578,14 +629,9 @@ def main(argv: list[str] | None = None) -> int:
 
     node_passed = 0
     if node_jobs:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=len(node_jobs)) as pool:
-            futures = [pool.submit(run_node_check, tid, rel, path) for tid, rel, path in node_jobs]
-            for fut in concurrent.futures.as_completed(futures):
-                tid, err = fut.result()
-                if err:
-                    target_errors[tid].append(err)
-                else:
-                    node_passed += 1
+        node_errors, node_passed = run_batched_node_check(node_jobs)
+        for tid, errs in node_errors.items():
+            target_errors.setdefault(tid, []).extend(errs)
 
     for tid in selected_ids:
         errs = target_errors[tid]
@@ -596,9 +642,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    - {e}", flush=True)
         else:
             meta_note = " (ignored _metadata/ in dist/)" if target_has_meta.get(tid) else ""
-            print(f"  [PASS] {tid:18s} (14/14 files, ZIP, DNR, CSS, i18n, node --check){meta_note}", flush=True)
+            print(f"  [PASS] {tid:18s} (14/14 files, ZIP, DNR, CSS, i18n, vm.Script){meta_note}", flush=True)
     if node_jobs:
-        print(f"  [INFO] node --check: {node_passed}/{len(node_jobs)} JS files passed", flush=True)
+        print(f"  [INFO] node syntax check (1 process): {node_passed}/{len(node_jobs)} JS files passed", flush=True)
 
     if args.diff_ref:
         print("\n=== REFERENCE PARITY CHECK (--diff-ref) ===", flush=True)

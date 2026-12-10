@@ -263,7 +263,7 @@ def verify_target(target_id: str, target: dict, version: str, out_root: Path) ->
                         errors.append(f"ZIP entry {name} contains CRLF line endings")
 
     if errors:
-        return errors, has_metadata, has_metadata
+        return errors, has_metadata
 
     # Helper to read text and check LF + leftover template markers
     def read_checked(rel: str) -> str:
@@ -451,6 +451,17 @@ def verify_target(target_id: str, target: dict, version: str, out_root: Path) ->
         errors.append(f"content.js: expected DEFAULT_KEEP_TURNS = {expected_keep}")
     if f"const DEFAULT_KEEP_TURNS = {expected_keep};" not in popup_js:
         errors.append(f"popup.js: expected DEFAULT_KEEP_TURNS = {expected_keep}")
+
+    for js_name, js_src in (("content.js", content_js), ("popup.js", popup_js)):
+        presets_block = extract_brace_block(js_src, r"\bconst\s+PRESETS\s*=\s*\{")
+        if not presets_block:
+            errors.append(f"{js_name}: missing PRESETS object")
+        else:
+            bm_block = extract_brace_block(presets_block, r"['\"]bare-metal['\"]\s*:\s*\{")
+            if not bm_block:
+                errors.append(f"{js_name}: missing PRESETS['bare-metal'] block")
+            elif not re.search(r"\bfoldOldTurns\s*:\s*false\b", bm_block):
+                errors.append(f"{js_name}: PRESETS['bare-metal'].foldOldTurns must be false")
 
     if is_firefox:
         if "hashchange" not in content_js:

@@ -94,7 +94,7 @@
       sysFonts: true,
       contentVisibility: true,
       hideDecor: true,
-      foldOldTurns: true
+      foldOldTurns: false
     }
   };
 

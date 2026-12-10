@@ -28,7 +28,7 @@
       sysFonts: true,
       contentVisibility: true,
       hideDecor: true,
-      foldOldTurns: true
+      foldOldTurns: false
     }
   };
 
@@ -43,7 +43,7 @@
       presetLabels: { stealth: 'Stealth', 'bare-metal': 'Bare-Metal', custom: 'Custom' },
       presetDescs: {
         stealth: '100% native Gemini look: blocks telemetry only and isolates off-screen rendering.',
-        'bare-metal': 'Maximum speed: clean flat UI, system fonts, no heavy FX, and smart folding for old turns.',
+        'bare-metal': 'Maximum speed: clean flat UI, system fonts, and targeted FX kill (history folding is optional, off by default).',
         custom: 'Custom combination of toggles. Click a preset button above to restore a built-in profile.'
       },
       sectionInvisible: 'Invisible acceleration (zero visual changes)',
@@ -118,7 +118,7 @@
       presetLabels: { stealth: 'Непомітний', 'bare-metal': 'Bare-Metal', custom: 'Власний' },
       presetDescs: {
         stealth: '100% рідний вигляд Gemini: блокує лише телеметрію та ізолює позаекранний рендеринг.',
-        'bare-metal': 'Максимальна швидкість: оголений плоский UI, системні шрифти, без ефектів і зі згортанням старих ходів.',
+        'bare-metal': 'Максимальна швидкість: плоский UI, системні шрифти й таргетоване вимкнення ефектів (згортання історії — опційно, вимкнено за замовчуванням).',
         custom: 'Індивідуальна комбінація параметрів. Натисніть кнопку вище, щоб повернутися до готового пресету.'
       },
       sectionInvisible: 'Невидиме прискорення (без зміни вигляду)',

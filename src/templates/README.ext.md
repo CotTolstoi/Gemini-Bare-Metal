@@ -15,7 +15,7 @@
 
 WebExtensions use architecture-independent JavaScript and CSS (no native binaries), so this 32-bit edition applies a stricter memory-conserving profile for 32-bit renderer limits (~2–3.5 GB virtual address space) and older CPUs:
 
-* **Stricter default history folding:** keeps the last **3** turns expanded by default (configurable down to **2** turns).
+* **Stricter optional history folding:** when enabled, keeps the last **3** turns expanded by default (configurable down to **2** turns).
 * **Earlier `content-visibility: auto` isolation:** protects the last **2** active turns instead of 4, calibrates `contain-intrinsic-size` to `480px`, and additionally defers off-screen `code-block`, `pre`, and `.table-block` elements inside older non-folded turns (`160px`).
 * **Lower CPU polling overhead:** raises DOM-pass debounce to `900 ms` (`2000 ms` while streaming).
 
@@ -35,7 +35,7 @@ WebExtensions use architecture-independent JavaScript and CSS (no native binarie
 | Compact bottom input bar (preserves New Chat centering, hides disclaimer) | Disabled (native look) | Enabled |
 | System fonts + web-font blocking (`Google Sans`, `Product Sans`, `Roboto`) | Disabled (native fonts) | Enabled |
 | Hide decorative avatars, zero-state art & block Lottie scripts | Disabled (native visuals) | Enabled |
-| Scroll-safe smart history folding (`content-visibility: hidden` children, zero CV-unfreeze bars) | Disabled | Enabled |
+| Scroll-safe smart history folding (`content-visibility: hidden` children, zero CV-unfreeze bars) | Optional toggle (off by default) | Optional toggle (off by default) |
 | Wide chat layout (`max-width: min(1240px, 94vw)`) | Optional toggle | Optional toggle |
 
 ---
@@ -107,7 +107,7 @@ WebExtensions use architecture-independent JavaScript and CSS (no native binarie
 
 ```text
 {{README_DIR}}/
-├── manifest.json              # MV3 manifest (v5.4.0, default_locale: "en", 1 host permission)
+├── manifest.json              # MV3 manifest (v{{VERSION}}, default_locale: "en", 1 host permission)
 ├── content.js                 # Scoped observer, scroll-safe folding, rich-turn guard, live stats
 ├── popup.html                 # Control panel with Stealth/Bare-Metal presets & EN/UK switcher
 ├── popup.js                   # Preset sync, 3-ruleset DNR manager & i18n controller
@@ -131,6 +131,7 @@ WebExtensions use architecture-independent JavaScript and CSS (no native binarie
 
 ## Changelog
 
+* **v5.4.1:** Disabled `foldOldTurns` by default in the `bare-metal` preset (now an optional toggle for maximum RAM savings) after clean 34-turn benchmarks showed Bare-Metal without auto-folding yields +41.3% Avg FPS, +91.4% 1% Low FPS, -50.2% TBT, and -33.3% P95 frame time.
 * **v5.4.0:** Removed `rules/static-cache.json` and all 3 `gstatic.com` host permissions (single `gemini.google.com/*` permission); replaced `:root.gul-no-fx *` with targeted UI selectors; replaced `content-visibility: auto` on `.gul-folded-turn` with `contain: layout style paint` (zero CV-unfreeze on folded bars); added scroll-pause, top lazy-load guard (`<250px`), and `scrollTop` compensation; calibrated `contain-intrinsic-size` to `720px` (x64) / `480px` (x86).
 * **v5.3.0:** Made English the default locale (`default_locale: "en"`, instant `EN | UK` switcher), added Firefox x64/x86 and Chromium 32-bit Low-RAM editions.
 * **v5.2.1:** Fixed horizontal left-shift of the New Chat input box by limiting `.input-area-container` overrides to vertical margins/padding.

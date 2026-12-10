@@ -1,5 +1,5 @@
 {
-  "version": "5.4.0",
+  "version": "5.4.1",
   "targets": {
     "chromium-x64": {
       "default": true,
@@ -33,10 +33,10 @@
         "EXT_NAME_UK": "Gemini Bare-Metal Lite (Chromium x64)",
         "EXT_DESC_UK": "MV3-оптимізатор для gemini.google.com без фонових процесів (Chromium x64): пресети «Непомітний» і «Bare-Metal», безпечний DNR (BotGuard/WAA захищено), таргетований CSS та безпечне згортання історії.",
         "ACTION_TITLE_UK": "Gemini Bare-Metal v5.4 (x64)",
-        "README_TITLE": "Gemini Bare-Metal Lite (Chromium x64) — v5.4.0",
+        "README_TITLE": "Gemini Bare-Metal Lite (Chromium x64) — v5.4.1",
         "README_BROWSER_LINE": "desktop Chromium browsers (**Google Chrome, Thorium x64, Brave, Microsoft Edge, Vivaldi, Opera, Ungoogled Chromium**)",
         "README_DIR": "gemini-bare-metal-chromium",
-        "README_ZIP": "gemini-bare-metal-chromium-x64-v5.4.0.zip"
+        "README_ZIP": "gemini-bare-metal-chromium-x64-v5.4.1.zip"
       }
     },
     "chromium-x86": {
@@ -71,10 +71,10 @@
         "EXT_NAME_UK": "Gemini Bare-Metal Lite (Chromium x86 / 32-біт Low-RAM)",
         "EXT_DESC_UK": "MV3-оптимізатор для gemini.google.com без фонових процесів (Chromium x86 / 32-біт Low-RAM): пресети «Непомітний» і «Bare-Metal», безпечний DNR (BotGuard/WAA захищено), таргетований CSS та безпечне згортання історії.",
         "ACTION_TITLE_UK": "Gemini Bare-Metal v5.4 (32-bit)",
-        "README_TITLE": "Gemini Bare-Metal Lite (Chromium 32-bit / x86 Low-RAM) — v5.4.0",
+        "README_TITLE": "Gemini Bare-Metal Lite (Chromium 32-bit / x86 Low-RAM) — v5.4.1",
         "README_BROWSER_LINE": "**32-bit (x86) Chromium browsers** (**Google Chrome x86, Brave x86, Microsoft Edge x86, Vivaldi x86, Opera x86, Supermium / Ungoogled Chromium x86**)",
         "README_DIR": "gemini-bare-metal-chromium-x86",
-        "README_ZIP": "gemini-bare-metal-chromium-x86-v5.4.0.zip"
+        "README_ZIP": "gemini-bare-metal-chromium-x86-v5.4.1.zip"
       }
     },
     "firefox-x64": {
@@ -109,10 +109,10 @@
         "EXT_NAME_UK": "Gemini Bare-Metal Lite (Firefox x64)",
         "EXT_DESC_UK": "MV3-оптимізатор для gemini.google.com без фонових процесів (Firefox x64): пресети «Непомітний» і «Bare-Metal», безпечний DNR (BotGuard/WAA захищено), таргетований CSS та безпечне згортання історії.",
         "ACTION_TITLE_UK": "Gemini Bare-Metal v5.4 (x64)",
-        "README_TITLE": "Gemini Bare-Metal Lite (Firefox x64) — v5.4.0",
+        "README_TITLE": "Gemini Bare-Metal Lite (Firefox x64) — v5.4.1",
         "README_BROWSER_LINE": "**Mozilla Firefox x64** (Firefox 115+ / 128 ESR / Floorp, LibreWolf, Waterfox, Zen Browser)",
         "README_DIR": "gemini-bare-metal-firefox-x64",
-        "README_ZIP": "gemini-bare-metal-firefox-x64-v5.4.0.zip"
+        "README_ZIP": "gemini-bare-metal-firefox-x64-v5.4.1.zip"
       }
     },
     "firefox-x86": {
@@ -147,10 +147,10 @@
         "EXT_NAME_UK": "Gemini Bare-Metal Lite (Firefox x86 / 32-біт Low-RAM)",
         "EXT_DESC_UK": "MV3-оптимізатор для gemini.google.com без фонових процесів (Firefox x86 / 32-біт Low-RAM): пресети «Непомітний» і «Bare-Metal», безпечний DNR (BotGuard/WAA захищено), таргетований CSS та безпечне згортання історії.",
         "ACTION_TITLE_UK": "Gemini Bare-Metal v5.4 (32-bit)",
-        "README_TITLE": "Gemini Bare-Metal Lite (Firefox 32-bit / x86 Low-RAM) — v5.4.0",
+        "README_TITLE": "Gemini Bare-Metal Lite (Firefox 32-bit / x86 Low-RAM) — v5.4.1",
         "README_BROWSER_LINE": "**32-bit (x86) Mozilla Firefox** (Firefox 115 ESR / 128 ESR / 32-bit Windows & low-RAM laptops with 2–4 GB process memory limits)",
         "README_DIR": "gemini-bare-metal-firefox-x86",
-        "README_ZIP": "gemini-bare-metal-firefox-x86-v5.4.0.zip"
+        "README_ZIP": "gemini-bare-metal-firefox-x86-v5.4.1.zip"
       }
     },
     "chromium-x64-bench": {
@@ -161,7 +161,7 @@
       "arch": "x64",
       "bench": true,
       "gecko_id": null,
-      "version_name": "5.4.0 Bench",
+      "version_name": "5.4.1 Bench",
       "tokens": {
         "STORAGE_KEY": "gul_v542_settings",
         "LEGACY_KEYS": "['gul_v54_settings', 'gul_v53_settings', 'gul_v52_settings', 'gul_v51_settings', 'gul_v50_settings', 'gul_v46_settings']",
@@ -180,15 +180,15 @@
         "OPT_CV_EN": "Off-screen content-visibility: auto (last 4 turns protected)",
         "OPT_CV_UK": "Ізоляція content-visibility: auto (4 останні ходи захищені)",
         "EXT_NAME_EN": "Gemini Bare-Metal Lite (Chromium x64 Bench)",
-        "EXT_DESC_EN": "Diagnostic v5.4.0 Benchmark Edition for gemini.google.com (Chromium x64): zero-wildcard FX removal, zero-CV-unfreeze folded bars, scroll-safe lazy-load folding, 3-pass median profiler & CSV/MD/JSON export.",
+        "EXT_DESC_EN": "Diagnostic v5.4.1 Benchmark Edition for gemini.google.com (Chromium x64): zero-wildcard FX removal, zero-CV-unfreeze folded bars, scroll-safe lazy-load folding, 3-pass median profiler & CSV/MD/JSON export.",
         "ACTION_TITLE_EN": "Gemini Bare-Metal v5.4 Bench",
         "EXT_NAME_UK": "Gemini Bare-Metal Lite (Chromium x64 Bench)",
-        "EXT_DESC_UK": "Діагностична збірка Benchmark v5.4.0 для gemini.google.com (Chromium x64): без глобального `*`, нуль CV-unfreeze на плашках, 3-прогінний профайлер і експорт CSV/MD/JSON.",
+        "EXT_DESC_UK": "Діагностична збірка Benchmark v5.4.1 для gemini.google.com (Chromium x64): без глобального `*`, нуль CV-unfreeze на плашках, 3-прогінний профайлер і експорт CSV/MD/JSON.",
         "ACTION_TITLE_UK": "Gemini Bare-Metal v5.4 Bench",
-        "README_TITLE": "Gemini Bare-Metal Lite (Chromium x64 Bench) — v5.4.0",
+        "README_TITLE": "Gemini Bare-Metal Lite (Chromium x64 Bench) — v5.4.1",
         "README_BROWSER_LINE": "desktop Chromium browsers (**Google Chrome, Thorium x64, Brave, Microsoft Edge, Vivaldi, Opera, Ungoogled Chromium**)",
         "README_DIR": "gemini-bare-metal-chromium-bench",
-        "README_ZIP": "gemini-bare-metal-chromium-x64-v5.4.0-bench.zip"
+        "README_ZIP": "gemini-bare-metal-chromium-x64-v5.4.1-bench.zip"
       }
     }
   }

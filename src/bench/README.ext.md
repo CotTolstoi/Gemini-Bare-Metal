@@ -1,12 +1,12 @@
-# Gemini Bare-Metal Lite (Chromium x64 Bench) — v5.4.0
+# Gemini Bare-Metal Lite (Chromium x64 Bench) — v{{VERSION}}
 
-Diagnostic Benchmark Edition for `https://gemini.google.com` built from the single-source v5.4.0 codebase, with **zero `static-cache.json`** and **single-host permission (`https://gemini.google.com/*`)**.
+Diagnostic Benchmark Edition for `https://gemini.google.com` built from the single-source v{{VERSION}} codebase, with **zero `static-cache.json`** and **single-host permission (`https://gemini.google.com/*`)**.
 
 ## Included Diagnostic Features
 
-1. **Zero-Wildcard / Zero-CV-Unfreeze v5.4.0 Runtime:**
+1. **Zero-Wildcard / Zero-CV-Unfreeze v{{VERSION}} Runtime:**
    - Targeted UI FX removal (no `:root.gul-no-fx *` wildcard).
-   - Folded turns use `contain: layout style paint` + `content-visibility: visible` on outer 32px bars and `content-visibility: hidden` on inner children.
+   - Optional scroll-safe history folding (`foldOldTurns: false` by default in `bare-metal`); when enabled, folded turns use `contain: layout style paint` + `content-visibility: visible` on outer 32px bars and `content-visibility: hidden` on inner children.
    - Scroll-safe lazy-load folding (`380 ms` scroll pause, `< 250 px` top lazy-load guard, `scrollTop` compensation).
    - 3 clean DNR rulesets (`telemetry`, `webfonts`, `decor`) — no `static-cache.json`, no `gstatic.com` host permissions.
 2. **Built-in 3-Pass Benchmark Engine & Exporter:**

@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Git tag to build and release (e.g. v5.4.1)'
+        required: true
+        default: 'v5.4.1'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, Verify & Publish Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout target tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build 4 stable targets
+        run: python scripts/build.py
+
+      - name: Run contract verification suite
+        run: python scripts/verify.py
+
+      - name: Generate SHA-256 checksums
+        run: |
+          (cd dist && sha256sum gemini-bare-metal-*-v*.zip > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: Gemini Bare-Metal Lite ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          body: |
+            Clean-room verified builds generated directly from `src/` via `scripts/build.py` and `scripts/verify.py`.
+
+            ### Supported Platforms & Attached Builds
+            - **Chromium x64:** `gemini-bare-metal-chromium-x64-*.zip` (Chrome, Brave, Edge, Vivaldi, Opera, Thorium)
+            - **Chromium 32-bit (x86 Low-RAM):** `gemini-bare-metal-chromium-x86-*.zip`
+            - **Firefox x64:** `gemini-bare-metal-firefox-x64-*.zip` (Firefox 115+ / 128 ESR / Floorp / LibreWolf / Zen)
+            - **Firefox 32-bit (x86 Low-RAM):** `gemini-bare-metal-firefox-x86-*.zip`
+            - **Checksums:** `SHA256SUMS.txt`
+
+            ### Key Highlights (`v5.4.1`)
+            - **`foldOldTurns: false` by default in `Bare-Metal`:** prioritizes smooth scrolling (+41.3% Avg FPS, +91.4% 1% Low FPS, -50.2% TBT, -33.3% P95 frame time on 34-turn threads).
+            - **Optional history folding (`Alt+Shift+E`):** remains available as a 1-click toggle for maximum RAM reduction (-44.5% JS Heap) with `Ctrl+F` auto-unfold and rich-turn protection.
+            - **Zero Service Worker & minimal permissions:** 0 MB idle background RAM, Trusted Types safe (`0` `innerHTML`), and single host permission (`https://gemini.google.com/*`).
+
+            ### Quick Install (Load Unpacked)
+            - **Chromium:** extract the target ZIP, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.
+            - **Firefox:** extract the target ZIP, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…**, select `manifest.json`, and click **Grant Gemini permission** in the extension popup.
+          files: |
+            dist/gemini-bare-metal-*-v*.zip
+            dist/SHA256SUMS.txt
